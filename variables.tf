@@ -53,6 +53,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iothub_dps : (
+        can(regex("^[0-9a-zA-Z-]{1,}$", v.name))
+      )
+    ])
+    error_message = "[from iothubValidate.IoTHubName: must match ^[0-9a-zA-Z-]{1,}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -73,6 +81,22 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps : (
+        contains(["S1"], v.sku.name)
+      )
+    ])
+    error_message = "must be one of: S1"
   }
   validation {
     condition = alltrue([
@@ -117,11 +141,43 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iothub_dps : (
+        v.ip_filter_rule == null || alltrue([for item in v.ip_filter_rule : (can(regex("^([0-9]{1,3}\\.){3}[0-9]{1,3}(/([0-9]|[1-2][0-9]|3[0-2]))?$", item.ip_mask)))])
+      )
+    ])
+    error_message = "must start with IPV4 address and/or slash, number of bits (0-32) as prefix. Example: 127.0.0.1/8"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps : (
+        v.ip_filter_rule == null || alltrue([for item in v.ip_filter_rule : (contains(["Accept", "Reject"], item.action))])
+      )
+    ])
+    error_message = "must be one of: Accept, Reject"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps : (
+        v.ip_filter_rule == null || alltrue([for item in v.ip_filter_rule : (item.target == null || (contains(["all", "deviceApi", "serviceApi"], item.target)))])
+      )
+    ])
+    error_message = "must be one of: all, deviceApi, serviceApi"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps : (
+        v.allocation_policy == null || (contains(["GeoLatency", "Hashed", "Static"], v.allocation_policy))
+      )
+    ])
+    error_message = "must be one of: GeoLatency, Hashed, Static"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
