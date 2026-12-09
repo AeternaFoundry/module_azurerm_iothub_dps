@@ -23,6 +23,11 @@ Optional:
         - apply_allocation_policy (optional)
         - connection_string (required)
         - location (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -49,6 +54,12 @@ EOT
       connection_string       = string
       location                = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
