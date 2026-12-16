@@ -104,10 +104,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.iothub_dps : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.iothub_dps : (
         contains(["S1"], v.sku.name)
       )
     ])
-    error_message = "must be one of: S1"
+    error_message = "must be one of: \"S1\""
   }
   validation {
     condition = alltrue([
@@ -163,7 +171,7 @@ EOT
         v.ip_filter_rule == null || alltrue([for item in v.ip_filter_rule : (contains(["Accept", "Reject"], item.action))])
       )
     ])
-    error_message = "must be one of: Accept, Reject"
+    error_message = "must be one of: \"Accept\", \"Reject\""
   }
   validation {
     condition = alltrue([
@@ -171,7 +179,7 @@ EOT
         v.ip_filter_rule == null || alltrue([for item in v.ip_filter_rule : (item.target == null || (contains(["all", "deviceApi", "serviceApi"], item.target)))])
       )
     ])
-    error_message = "must be one of: all, deviceApi, serviceApi"
+    error_message = "must be one of: \"all\", \"deviceApi\", \"serviceApi\""
   }
   validation {
     condition = alltrue([
@@ -179,7 +187,7 @@ EOT
         v.allocation_policy == null || (contains(["GeoLatency", "Hashed", "Static"], v.allocation_policy))
       )
     ])
-    error_message = "must be one of: GeoLatency, Hashed, Static"
+    error_message = "must be one of: \"GeoLatency\", \"Hashed\", \"Static\""
   }
   validation {
     condition = alltrue([
@@ -189,6 +197,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
